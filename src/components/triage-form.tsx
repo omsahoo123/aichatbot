@@ -67,7 +67,7 @@ export function TriageForm() {
     defaultValues: {
       symptoms: '',
       patientHistory: '',
-      age: undefined,
+      age: '' as any,
       gender: '',
     },
   });
