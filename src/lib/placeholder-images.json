@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "healthy-eating",
+      "description": "A vibrant plate of healthy food, including fresh vegetables and lean protein.",
+      "imageUrl": "https://images.unsplash.com/photo-1505253716362-afaea1d3d1af?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxoZWFsdGh5JTIwZm9vZHxlbnwwfHx8fDE3NjY1OTQzODh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "healthy food"
+    },
+    {
+      "id": "staying-active",
+      "description": "A person jogging in a park on a sunny day.",
+      "imageUrl": "https://images.unsplash.com/photo-1595755042297-8742850d968a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwZXJzb24lMjBqb2dnaW5nfGVufDB8fHx8MTc2NjUyMTQ0M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person jogging"
+    },
+    {
+      "id": "mindfulness-meditation",
+      "description": "A person sitting in a meditative pose in a calm, natural environment.",
+      "imageUrl": "https://images.unsplash.com/photo-1526916027372-0c0852cef5d3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwZXJzb24lMjBtZWRpdGF0aW5nfGVufDB8fHx8MTc2NjUzNjMyMXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person meditating"
+    },
+    {
+      "id": "sleep-hygiene",
+      "description": "A cozy bedroom with a neatly made bed, suggesting a good night's sleep.",
+      "imageUrl": "https://images.unsplash.com/photo-1499916078039-922301b0eb9b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxjb3p5JTIwYmVkcm9vbXxlbnwwfHx8fDE3NjY1MTYxNjh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cozy bedroom"
+    }
+  ]
 }
