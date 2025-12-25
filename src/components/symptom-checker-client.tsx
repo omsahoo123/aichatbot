@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useTransition } from 'react';
 import { guideSymptomAssessment } from '@/ai/flows/guide-symptom-assessment';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -13,13 +13,15 @@ import { useToast } from '@/hooks/use-toast';
 type Message = {
   role: 'user' | 'assistant';
   content: string;
+  options?: string[];
 };
 
 export function SymptomCheckerClient() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
-      content: "Hello! I'm your AI Health Assistant. How are you feeling today? Please describe your symptoms.",
+      content:
+        "Hello! I'm your AI Health Assistant. What is your primary symptom today?",
     },
   ]);
   const [input, setInput] = useState('');
@@ -27,31 +29,31 @@ export function SymptomCheckerClient() {
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
+  const latestMessageRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
-    if (scrollAreaRef.current) {
-      scrollAreaRef.current.scrollTo({
-        top: scrollAreaRef.current.scrollHeight,
-        behavior: 'smooth',
-      });
+    if (latestMessageRef.current) {
+      latestMessageRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || isPending) return;
 
-    const userMessage: Message = { role: 'user', content: input };
+  const handleSend = (messageContent: string) => {
+    if (!messageContent.trim() || isPending) return;
+
+    const userMessage: Message = { role: 'user', content: messageContent };
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
 
     startTransition(async () => {
       try {
-        const fullConversation = [...messages, userMessage]
+        const conversationHistory = [...messages, userMessage]
           .map((m) => `${m.role}: ${m.content}`)
           .join('\n');
 
         const result = await guideSymptomAssessment({
-          symptoms: fullConversation,
+          symptoms: messageContent,
+          conversationHistory: conversationHistory,
         });
 
         let aiResponse = result.nextQuestion;
@@ -68,7 +70,11 @@ export function SymptomCheckerClient() {
           aiResponse += `\n\n**Advice:** ${result.urgencyAdvice}`;
         }
 
-        const assistantMessage: Message = { role: 'assistant', content: aiResponse };
+        const assistantMessage: Message = {
+          role: 'assistant',
+          content: aiResponse,
+          options: result.options,
+        };
         setMessages((prev) => [...prev, assistantMessage]);
       } catch (error) {
         toast({
@@ -76,20 +82,31 @@ export function SymptomCheckerClient() {
           title: 'An error occurred',
           description: 'Failed to get a response. Please try again.',
         });
-        // Restore user input on error
-        setInput(userMessage.content);
+        // Restore user input on error and remove the user's last message
         setMessages((prev) => prev.slice(0, -1));
       }
     });
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    handleSend(input);
+  };
+
+  const handleOptionClick = (option: string) => {
+    handleSend(option);
+  };
+  
+  const hasOptions = messages[messages.length - 1]?.options?.length > 0 && messages[messages.length -1].role === 'assistant';
+
   return (
     <div className="flex h-[calc(100vh-10rem)] flex-col">
-      <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
+      <ScrollArea className="flex-1 p-4">
         <div className="space-y-6">
           {messages.map((message, index) => (
             <div
               key={index}
+              ref={index === messages.length - 1 ? latestMessageRef : null}
               className={cn(
                 'flex items-start gap-4',
                 message.role === 'user' ? 'justify-end' : ''
@@ -110,7 +127,30 @@ export function SymptomCheckerClient() {
                     : 'bg-card'
                 )}
               >
-                <p className="whitespace-pre-wrap text-sm">{message.content}</p>
+                <p
+                  className="whitespace-pre-wrap text-sm"
+                  dangerouslySetInnerHTML={{
+                    __html: message.content.replace(
+                      /\*\*(.*?)\*\*/g,
+                      '<strong>$1</strong>'
+                    ),
+                  }}
+                ></p>
+                {message.role === 'assistant' && message.options && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {message.options.map((option, i) => (
+                      <Button
+                        key={i}
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleOptionClick(option)}
+                        disabled={isPending || hasOptions && index < messages.length -1}
+                      >
+                        {option}
+                      </Button>
+                    ))}
+                  </div>
+                )}
               </div>
               {message.role === 'user' && (
                 <Avatar className="h-8 w-8">
@@ -122,7 +162,7 @@ export function SymptomCheckerClient() {
             </div>
           ))}
           {isPending && (
-            <div className="flex items-start gap-4">
+            <div className="flex items-start gap-4" ref={latestMessageRef}>
               <Avatar className="h-8 w-8">
                 <AvatarFallback>
                   <Bot />
@@ -140,11 +180,11 @@ export function SymptomCheckerClient() {
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Type your message..."
+            placeholder={ hasOptions ? "Select an option above" : "Type your message..."}
             autoComplete="off"
-            disabled={isPending}
+            disabled={isPending || hasOptions}
           />
-          <Button type="submit" size="icon" disabled={!input.trim() || isPending}>
+          <Button type="submit" size="icon" disabled={!input.trim() || isPending || hasOptions}>
             <Send className="h-4 w-4" />
           </Button>
         </form>

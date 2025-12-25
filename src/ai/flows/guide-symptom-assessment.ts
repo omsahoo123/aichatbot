@@ -20,6 +20,7 @@ const GuideSymptomAssessmentInputSchema = z.object({
     .describe('The medical history of the patient.'),
   age: z.number().optional().describe('The age of the patient.'),
   sex: z.string().optional().describe('The sex of the patient.'),
+  conversationHistory: z.string().optional().describe('The previous conversation history.')
 });
 export type GuideSymptomAssessmentInput = z.infer<
   typeof GuideSymptomAssessmentInputSchema
@@ -29,6 +30,7 @@ const GuideSymptomAssessmentOutputSchema = z.object({
   nextQuestion: z
     .string()
     .describe('The next question to ask the patient about their symptoms.'),
+  options: z.array(z.string()).optional().describe('A list of multiple-choice options for the user to select from.'),
   suggestedDiagnosis: z
     .string()
     .optional()
@@ -62,18 +64,21 @@ const prompt = ai.definePrompt({
   name: 'guideSymptomAssessmentPrompt',
   input: {schema: GuideSymptomAssessmentInputSchema},
   output: {schema: GuideSymptomAssessmentOutputSchema},
-  prompt: `You are an AI assistant designed to guide patients through a symptom assessment.
+  prompt: `You are an AI assistant designed to guide patients through a symptom assessment using multiple-choice questions.
 
-  Based on the symptoms, medical history, age, and sex provided, determine the next relevant question to ask the patient to gather more information about their condition.
+  Your goal is to understand the user's primary symptom and then ask a series of clarifying questions to gather more information.
 
-  If enough information is gathered, suggest a potential diagnosis, over-the-counter medicines, home remedies, and provide advice on whether the patient should seek urgent medical attention.
+  1.  Start by asking for the primary symptom if it's not provided.
+  2.  Once a symptom is mentioned (e.g., "headache"), ask a clarifying question with multiple-choice options. For example, for a headache, you could ask "How long have you had this headache?" with options like ["Less than a day", "1-3 days", "More than 3 days"].
+  3.  Based on the user's selection, continue asking relevant follow-up questions, always providing multiple-choice options.
+  4.  If the conversation seems to reach a logical point for a diagnosis or advice, provide `suggestedDiagnosis`, `suggestedMedicines`, `homeRemedies`, and `urgencyAdvice`. Until then, only provide the `nextQuestion` and `options`.
+  5.  Keep the conversation flowing by analyzing the entire history.
 
-  Symptoms: {{{symptoms}}}
-  Medical History: {{{medicalHistory}}}
-  Age: {{{age}}}
-  Sex: {{{sex}}}
-  \n
-  Next Question:`,
+  Current Conversation:
+  {{{conversationHistory}}}
+
+  User's latest input: {{{symptoms}}}
+  `,
 });
 
 const guideSymptomAssessmentFlow = ai.defineFlow(
