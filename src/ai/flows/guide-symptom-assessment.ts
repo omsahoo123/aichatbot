@@ -39,6 +39,14 @@ const GuideSymptomAssessmentOutputSchema = z.object({
     .describe(
       'Advice on whether the patient should seek urgent medical attention.'
     ),
+  suggestedMedicines: z
+    .string()
+    .optional()
+    .describe('Suggested over-the-counter medicines for the symptoms.'),
+  homeRemedies: z
+    .string()
+    .optional()
+    .describe('Suggested home remedies for the symptoms.'),
 });
 export type GuideSymptomAssessmentOutput = z.infer<
   typeof GuideSymptomAssessmentOutputSchema
@@ -58,7 +66,7 @@ const prompt = ai.definePrompt({
 
   Based on the symptoms, medical history, age, and sex provided, determine the next relevant question to ask the patient to gather more information about their condition.
 
-  If enough information is gathered, suggest a potential diagnosis and provide advice on whether the patient should seek urgent medical attention.
+  If enough information is gathered, suggest a potential diagnosis, over-the-counter medicines, home remedies, and provide advice on whether the patient should seek urgent medical attention.
 
   Symptoms: {{{symptoms}}}
   Medical History: {{{medicalHistory}}}

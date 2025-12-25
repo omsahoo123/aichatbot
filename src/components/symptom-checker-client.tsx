@@ -58,6 +58,12 @@ export function SymptomCheckerClient() {
         if (result.suggestedDiagnosis) {
           aiResponse += `\n\n**Potential Diagnosis:** ${result.suggestedDiagnosis}`;
         }
+        if (result.suggestedMedicines) {
+          aiResponse += `\n\n**Suggested Medicines:** ${result.suggestedMedicines}`;
+        }
+        if (result.homeRemedies) {
+          aiResponse += `\n\n**Home Remedies:** ${result.homeRemedies}`;
+        }
         if (result.urgencyAdvice) {
           aiResponse += `\n\n**Advice:** ${result.urgencyAdvice}`;
         }
