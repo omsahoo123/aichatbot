@@ -15,7 +15,7 @@ import {
 import { cn } from '@/lib/utils';
 
 const navItems = [
-  { href: '/symptom-checker', icon: BotMessageSquare, label: 'Symptom Checker' },
+  { href: '/', icon: BotMessageSquare, label: 'Symptom Checker' },
 ];
 
 export function AppSidebar() {
@@ -26,7 +26,7 @@ export function AppSidebar() {
       <TooltipProvider>
         <nav className="flex flex-col items-center gap-4 px-2 sm:py-5">
           <Link
-            href="/symptom-checker"
+            href="/"
             className="group flex h-9 w-9 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground md:h-8 md:w-8 md:text-base"
           >
             <HeartPulse className="h-4 w-4 transition-all group-hover:scale-110" />
@@ -39,7 +39,7 @@ export function AppSidebar() {
                   href={item.href}
                   className={cn(
                     'flex h-9 w-9 items-center justify-center rounded-lg transition-colors md:h-8 md:w-8',
-                    pathname.startsWith(item.href)
+                    pathname === item.href
                       ? 'bg-accent text-accent-foreground'
                       : 'text-muted-foreground hover:text-foreground'
                   )}
