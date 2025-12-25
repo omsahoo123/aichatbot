@@ -3,14 +3,12 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  LayoutDashboard,
   CalendarDays,
   Pill,
   BookOpen,
   Smile,
   HeartPulse,
   BotMessageSquare,
-  Stethoscope,
 } from 'lucide-react';
 import {
   Tooltip,
@@ -21,9 +19,7 @@ import {
 import { cn } from '@/lib/utils';
 
 const navItems = [
-  { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/dashboard/symptom-checker', icon: BotMessageSquare, label: 'Symptom Checker' },
-  { href: '/dashboard/triage', icon: Stethoscope, label: 'AI Triage' },
   { href: '/dashboard/appointments', icon: CalendarDays, label: 'Appointments' },
   { href: '/dashboard/medications', icon: Pill, label: 'Medications' },
   { href: '/dashboard/education', icon: BookOpen, label: 'Health Education' },
@@ -38,7 +34,7 @@ export function AppSidebar() {
       <TooltipProvider>
         <nav className="flex flex-col items-center gap-4 px-2 sm:py-5">
           <Link
-            href="/dashboard"
+            href="/dashboard/symptom-checker"
             className="group flex h-9 w-9 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground md:h-8 md:w-8 md:text-base"
           >
             <HeartPulse className="h-4 w-4 transition-all group-hover:scale-110" />
