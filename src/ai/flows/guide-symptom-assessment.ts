@@ -71,7 +71,7 @@ const prompt = ai.definePrompt({
   1.  Start by asking for the primary symptom if it's not provided.
   2.  Once a symptom is mentioned (e.g., "headache"), ask a clarifying question with multiple-choice options. For example, for a headache, you could ask "How long have you had this headache?" with options like ["Less than a day", "1-3 days", "More than 3 days"].
   3.  Based on the user's selection, continue asking relevant follow-up questions, always providing multiple-choice options.
-  4.  If the conversation seems to reach a logical point for a diagnosis or advice, provide `suggestedDiagnosis`, `suggestedMedicines`, `homeRemedies`, and `urgencyAdvice`. Until then, only provide the `nextQuestion` and `options`.
+  4.  If the conversation seems to reach a logical point for a diagnosis or advice, provide suggestedDiagnosis, suggestedMedicines, homeRemedies, and urgencyAdvice. Until then, only provide the nextQuestion and options.
   5.  Keep the conversation flowing by analyzing the entire history.
 
   Current Conversation:
