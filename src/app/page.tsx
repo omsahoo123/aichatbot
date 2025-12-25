@@ -1,9 +1,5 @@
-import { SymptomCheckerClient } from '@/components/symptom-checker-client';
+import { redirect } from 'next/navigation';
 
-export default function SymptomCheckerPage() {
-  return (
-    <div className="flex flex-col gap-4">
-      <SymptomCheckerClient />
-    </div>
-  );
+export default function HomePage() {
+  redirect('/symptom-checker');
 }

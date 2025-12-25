@@ -1,58 +1,18 @@
-'use client';
+import { AppSidebar } from '@/components/app-sidebar';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import {
-  BotMessageSquare,
-  HeartPulse,
-} from 'lucide-react';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
-
-const navItems = [
-  { href: '/', icon: BotMessageSquare, label: 'Symptom Checker' },
-];
-
-export function AppSidebar() {
-  const pathname = usePathname();
-
+export default function SymptomCheckerLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <aside className="fixed inset-y-0 left-0 z-10 hidden w-14 flex-col border-r bg-card sm:flex">
-      <TooltipProvider>
-        <nav className="flex flex-col items-center gap-4 px-2 sm:py-5">
-          <Link
-            href="/"
-            className="group flex h-9 w-9 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground md:h-8 md:w-8 md:text-base"
-          >
-            <HeartPulse className="h-4 w-4 transition-all group-hover:scale-110" />
-            <span className="sr-only">HealthLink AI</span>
-          </Link>
-          {navItems.map((item) => (
-            <Tooltip key={item.href} delayDuration={0}>
-              <TooltipTrigger asChild>
-                <Link
-                  href={item.href}
-                  className={cn(
-                    'flex h-9 w-9 items-center justify-center rounded-lg transition-colors md:h-8 md:w-8',
-                    pathname === item.href
-                      ? 'bg-accent text-accent-foreground'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  <item.icon className="h-5 w-5" />
-                  <span className="sr-only">{item.label}</span>
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent side="right">{item.label}</TooltipContent>
-            </Tooltip>
-          ))}
-        </nav>
-      </TooltipProvider>
-    </aside>
+    <div className="flex min-h-screen w-full bg-muted/40">
+      <AppSidebar />
+      <div className="flex flex-1 flex-col sm:gap-4 sm:py-4 sm:pl-14">
+        <main className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
+          {children}
+        </main>
+      </div>
+    </div>
   );
 }
