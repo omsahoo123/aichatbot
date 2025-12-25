@@ -6,8 +6,15 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { Bot, Loader2, Send, User } from 'lucide-react';
+import { Bot, Languages, Loader2, Send, User } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 type Message = {
@@ -15,6 +22,19 @@ type Message = {
   content: string;
   options?: string[];
 };
+
+const indianLanguages = [
+  { value: 'en', label: 'English' },
+  { value: 'hi', label: 'Hindi (हिन्दी)' },
+  { value: 'bn', label: 'Bengali (বাংলা)' },
+  { value: 'te', label: 'Telugu (తెలుగు)' },
+  { value: 'mr', label: 'Marathi (मराठी)' },
+  { value: 'ta', label: 'Tamil (தமிழ்)' },
+  { value: 'gu', label: 'Gujarati (ગુજરાતી)' },
+  { value: 'kn', label: 'Kannada (ಕನ್ನಡ)' },
+  { value: 'ml', label: 'Malayalam (മലയാളം)' },
+  { value: 'pa', label: 'Punjabi (ਪੰਜਾਬੀ)' },
+];
 
 export function SymptomCheckerClient() {
   const [messages, setMessages] = useState<Message[]>([
@@ -25,6 +45,7 @@ export function SymptomCheckerClient() {
     },
   ]);
   const [input, setInput] = useState('');
+  const [language, setLanguage] = useState('en');
   const [isPending, startTransition] = useTransition();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
@@ -36,7 +57,6 @@ export function SymptomCheckerClient() {
       latestMessageRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages]);
-
 
   const handleSend = (messageContent: string) => {
     if (!messageContent.trim() || isPending) return;
@@ -54,6 +74,7 @@ export function SymptomCheckerClient() {
         const result = await guideSymptomAssessment({
           symptoms: messageContent,
           conversationHistory: conversationHistory,
+          language: indianLanguages.find(l => l.value === language)?.label.split(' ')[0] || 'English',
         });
 
         let aiResponse = result.nextQuestion;
@@ -96,11 +117,47 @@ export function SymptomCheckerClient() {
   const handleOptionClick = (option: string) => {
     handleSend(option);
   };
-  
-  const hasOptions = messages[messages.length - 1]?.options?.length > 0 && messages[messages.length -1].role === 'assistant';
+
+  const handleLanguageChange = (value: string) => {
+    setLanguage(value);
+     setMessages([
+      {
+        role: 'assistant',
+        content:
+          "Hello! I'm your AI Health Assistant. What is your primary symptom today?",
+      },
+    ]);
+  };
+
+  const hasOptions =
+    messages[messages.length - 1]?.options?.length > 0 &&
+    messages[messages.length - 1].role === 'assistant';
 
   return (
-    <div className="flex h-[calc(100vh-10rem)] flex-col">
+    <div className="flex h-[calc(100vh-4rem)] flex-col">
+       <header className="flex items-center justify-between border-b bg-card p-4">
+        <div className="flex items-center gap-2">
+          <Bot className="h-6 w-6 text-primary" />
+          <h1 className="text-xl font-bold tracking-tight">
+            AI Symptom Checker
+          </h1>
+        </div>
+        <div className="flex items-center gap-2">
+          <Languages className="h-5 w-5 text-muted-foreground" />
+          <Select value={language} onValueChange={handleLanguageChange}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Language" />
+            </SelectTrigger>
+            <SelectContent>
+              {indianLanguages.map((lang) => (
+                <SelectItem key={lang.value} value={lang.value}>
+                  {lang.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </header>
       <ScrollArea className="flex-1 p-4">
         <div className="space-y-6">
           {messages.map((message, index) => (
@@ -144,7 +201,9 @@ export function SymptomCheckerClient() {
                         variant="outline"
                         size="sm"
                         onClick={() => handleOptionClick(option)}
-                        disabled={isPending || hasOptions && index < messages.length -1}
+                        disabled={
+                          isPending || (hasOptions && index < messages.length - 1)
+                        }
                       >
                         {option}
                       </Button>
@@ -180,11 +239,17 @@ export function SymptomCheckerClient() {
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={ hasOptions ? "Select an option above" : "Type your message..."}
+            placeholder={
+              hasOptions ? 'Select an option above' : 'Type your message...'
+            }
             autoComplete="off"
             disabled={isPending || hasOptions}
           />
-          <Button type="submit" size="icon" disabled={!input.trim() || isPending || hasOptions}>
+          <Button
+            type="submit"
+            size="icon"
+            disabled={!input.trim() || isPending || hasOptions}
+          >
             <Send className="h-4 w-4" />
           </Button>
         </form>

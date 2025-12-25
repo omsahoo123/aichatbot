@@ -20,7 +20,8 @@ const GuideSymptomAssessmentInputSchema = z.object({
     .describe('The medical history of the patient.'),
   age: z.number().optional().describe('The age of the patient.'),
   sex: z.string().optional().describe('The sex of the patient.'),
-  conversationHistory: z.string().optional().describe('The previous conversation history.')
+  conversationHistory: z.string().optional().describe('The previous conversation history.'),
+  language: z.string().optional().describe('The language for the conversation (e.g., "English", "Hindi").')
 });
 export type GuideSymptomAssessmentInput = z.infer<
   typeof GuideSymptomAssessmentInputSchema
@@ -67,6 +68,8 @@ const prompt = ai.definePrompt({
   prompt: `You are an AI assistant designed to guide patients through a symptom assessment using multiple-choice questions.
 
   Your goal is to understand the user's primary symptom and then ask a series of clarifying questions to gather more information.
+
+  IMPORTANT: You must conduct the entire conversation in the specified language: {{{language}}}. All your questions, options, and advice must be in this language.
 
   1.  Start by asking for the primary symptom if it's not provided.
   2.  Once a symptom is mentioned (e.g., "headache"), ask a clarifying question with multiple-choice options. For example, for a headache, you could ask "How long have you had this headache?" with options like ["Less than a day", "1-3 days", "More than 3 days"].
