@@ -2,6 +2,8 @@
 
 import { useState, useRef, useEffect, useTransition } from 'react';
 import { guideSymptomAssessment } from '@/ai/flows/guide-symptom-assessment';
+import { speechToText } from '@/ai/flows/speech-to-text';
+import { textToSpeech } from '@/ai/flows/text-to-speech';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,13 +16,24 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { Bot, Languages, Loader2, Send, User } from 'lucide-react';
+import {
+  Bot,
+  Languages,
+  Loader2,
+  Mic,
+  MicOff,
+  Send,
+  User,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 type Message = {
   role: 'user' | 'assistant';
   content: string;
   options?: string[];
+  audioDataUri?: string;
 };
 
 const indianLanguages = [
@@ -47,8 +60,12 @@ export function SymptomCheckerClient() {
   const [input, setInput] = useState('');
   const [language, setLanguage] = useState('en');
   const [isPending, startTransition] = useTransition();
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+
+  const [isRecording, setIsRecording] = useState(false);
+  const [audioPlayback, setAudioPlayback] = useState<{ [key: number]: boolean }>({});
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const latestMessageRef = useRef<HTMLDivElement | null>(null);
 
@@ -90,20 +107,24 @@ export function SymptomCheckerClient() {
         if (result.urgencyAdvice) {
           aiResponse += `\n\n**Advice:** ${result.urgencyAdvice}`;
         }
+        
+        const { audioDataUri } = await textToSpeech({ text: aiResponse });
 
         const assistantMessage: Message = {
           role: 'assistant',
           content: aiResponse,
           options: result.options,
+          audioDataUri,
         };
         setMessages((prev) => [...prev, assistantMessage]);
+
       } catch (error) {
+        console.error(error);
         toast({
           variant: 'destructive',
           title: 'An error occurred',
           description: 'Failed to get a response. Please try again.',
         });
-        // Restore user input on error and remove the user's last message
         setMessages((prev) => prev.slice(0, -1));
       }
     });
@@ -127,6 +148,78 @@ export function SymptomCheckerClient() {
           "Hello! I'm your AI Health Assistant. What is your primary symptom today?",
       },
     ]);
+  };
+  
+  const handleToggleRecording = async () => {
+    if (isRecording) {
+      mediaRecorderRef.current?.stop();
+      setIsRecording(false);
+    } else {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mediaRecorder = new MediaRecorder(stream);
+        mediaRecorderRef.current = mediaRecorder;
+        const audioChunks: Blob[] = [];
+
+        mediaRecorder.ondataavailable = (event) => {
+          audioChunks.push(event.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+          const reader = new FileReader();
+          reader.readAsDataURL(audioBlob);
+          reader.onloadend = async () => {
+            const base64data = reader.result as string;
+            startTransition(async () => {
+              try {
+                const { text } = await speechToText({ audioDataUri: base64data });
+                handleSend(text);
+              } catch (error) {
+                 console.error(error);
+                toast({
+                  variant: 'destructive',
+                  title: 'Speech-to-Text Error',
+                  description: 'Could not transcribe audio. Please try again.',
+                });
+              }
+            });
+          };
+          stream.getTracks().forEach(track => track.stop());
+        };
+
+        mediaRecorder.start();
+        setIsRecording(true);
+      } catch (error) {
+        console.error('Error accessing microphone:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Microphone Access Denied',
+          description: 'Please enable microphone permissions in your browser settings.',
+        });
+      }
+    }
+  };
+
+  const toggleAudioPlayback = (index: number, audioDataUri?: string) => {
+    if (audioPlayback[index]) {
+      audioRef.current?.pause();
+      setAudioPlayback((prev) => ({ ...prev, [index]: false }));
+    } else if (audioDataUri) {
+      if (audioRef.current && !audioRef.current.paused) {
+         audioRef.current.pause();
+         // Reset all other playback states
+         setAudioPlayback({});
+      }
+
+      const audio = new Audio(audioDataUri);
+      audioRef.current = audio;
+      setAudioPlayback((prev) => ({ ...prev, [index]: true }));
+      audio.play();
+      audio.onended = () => {
+        setAudioPlayback((prev) => ({ ...prev, [index]: false }));
+      };
+    }
   };
 
   const hasOptions =
@@ -178,7 +271,7 @@ export function SymptomCheckerClient() {
               )}
               <div
                 className={cn(
-                  'max-w-md rounded-lg p-3 shadow-sm',
+                  'relative max-w-md rounded-lg p-3 shadow-sm',
                   message.role === 'user'
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-card'
@@ -193,6 +286,16 @@ export function SymptomCheckerClient() {
                     ),
                   }}
                 ></p>
+                 {message.role === 'assistant' && message.audioDataUri && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="absolute -right-2 -top-2 h-7 w-7"
+                    onClick={() => toggleAudioPlayback(index, message.audioDataUri)}
+                  >
+                    {audioPlayback[index] ? <VolumeX /> : <Volume2 />}
+                  </Button>
+                )}
                 {message.role === 'assistant' && message.options && (
                   <div className="mt-4 flex flex-wrap gap-2">
                     {message.options.map((option, i) => (
@@ -240,15 +343,24 @@ export function SymptomCheckerClient() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={
-              hasOptions ? 'Select an option above' : 'Type your message...'
+              hasOptions ? 'Select an option above' : 'Type or record your message...'
             }
             autoComplete="off"
-            disabled={isPending || hasOptions}
+            disabled={isPending || hasOptions || isRecording}
           />
+           <Button
+            type="button"
+            size="icon"
+            variant={isRecording ? 'destructive' : 'outline'}
+            onClick={handleToggleRecording}
+            disabled={isPending || hasOptions}
+          >
+            {isRecording ? <MicOff /> : <Mic />}
+          </Button>
           <Button
             type="submit"
             size="icon"
-            disabled={!input.trim() || isPending || hasOptions}
+            disabled={!input.trim() || isPending || hasOptions || isRecording}
           >
             <Send className="h-4 w-4" />
           </Button>
