@@ -3,12 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  CalendarDays,
-  Pill,
-  BookOpen,
-  Smile,
-  HeartPulse,
   BotMessageSquare,
+  HeartPulse,
 } from 'lucide-react';
 import {
   Tooltip,
@@ -20,10 +16,6 @@ import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/dashboard/symptom-checker', icon: BotMessageSquare, label: 'Symptom Checker' },
-  { href: '/dashboard/appointments', icon: CalendarDays, label: 'Appointments' },
-  { href: '/dashboard/medications', icon: Pill, label: 'Medications' },
-  { href: '/dashboard/education', icon: BookOpen, label: 'Health Education' },
-  { href: '/dashboard/mental-health', icon: Smile, label: 'Mental Health' },
 ];
 
 export function AppSidebar() {
