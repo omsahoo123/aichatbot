@@ -23,7 +23,9 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        {children}
+        <main className="flex-1">
+          {children}
+        </main>
         <Toaster />
       </body>
     </html>

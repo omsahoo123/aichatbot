@@ -8,7 +8,7 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/dashboard/symptom-checker');
+    router.replace('/symptom-checker');
   }, [router]);
 
   return (
